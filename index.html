@@ -1,0 +1,2686 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rapi Rifa - Sistema Profesional de Sorteos</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1e40af;
+            --secondary: #7c3aed;
+            --success: #059669;
+            --danger: #dc2626;
+            --warning: #d97706;
+            --info: #0ea5e9;
+            --dark: #111827;
+            --gray: #6b7280;
+            --light: #f3f4f6;
+            --white: #ffffff;
+            --shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.15);
+            --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-secondary: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --gradient-success: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            --gradient-dark: linear-gradient(135deg, #30cfd0 0%, #330867 100%);
+            --border-radius: 16px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--gradient-primary);
+            min-height: 100vh;
+            color: var(--dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Navigation */
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            box-shadow: var(--shadow);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            display: none;
+            transition: var(--transition);
+        }
+
+        .navbar.active {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: var(--gray);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            cursor: pointer;
+            padding: 0.75rem 1rem;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 100%;
+            background: rgba(37, 99, 235, 0.1);
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::before {
+            width: 100%;
+        }
+
+        .nav-link:hover {
+            color: var(--primary);
+        }
+
+        .nav-link.active {
+            color: var(--primary);
+            background: rgba(37, 99, 235, 0.1);
+        }
+
+        /* Notification Badge */
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--danger);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(220, 38, 38, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(220, 38, 38, 0);
+            }
+        }
+
+        /* Connection Status */
+        .connection-status {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: var(--white);
+            padding: 0.75rem 1rem;
+            border-radius: 50px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            z-index: 1001;
+            transition: var(--transition);
+        }
+
+        .connection-status.connected {
+            background: var(--success);
+            color: var(--white);
+        }
+
+        .connection-status.disconnected {
+            background: var(--danger);
+            color: var(--white);
+        }
+
+        .connection-status.connecting {
+            background: var(--warning);
+            color: var(--white);
+        }
+
+        .connection-icon {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Main Container */
+        .main-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 100px 20px 20px;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            width: 100%;
+            max-width: 500px;
+            animation: slideUp 0.5s ease-out;
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card-header {
+            background: var(--gradient-primary);
+            color: var(--white);
+            padding: 2.5rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
+            animation: pulse 3s infinite alternate;
+        }
+
+        .card-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            font-weight: 800;
+            position: relative;
+            z-index: 1;
+        }
+
+        .card-header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .card-body {
+            padding: 2.5rem;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 0.95rem;
+        }
+
+        .form-label .required {
+            color: var(--danger);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: var(--transition);
+            background: var(--white);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .form-control.error {
+            border-color: var(--danger);
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        .error-message {
+            color: var(--danger);
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* File Upload */
+        .file-upload-wrapper {
+            position: relative;
+        }
+
+        .file-upload-input {
+            display: none;
+        }
+
+        .file-upload-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            padding: 2rem;
+            border: 2px dashed #d1d5db;
+            border-radius: 12px;
+            background: var(--light);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .file-upload-label:hover {
+            border-color: var(--primary);
+            background: #eff6ff;
+        }
+
+        .file-upload-label.has-file {
+            border-color: var(--success);
+            background: #f0fdf4;
+        }
+
+        .image-preview {
+            margin-top: 1rem;
+            text-align: center;
+        }
+
+        .image-preview img {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .image-preview img:hover {
+            transform: scale(1.05);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.875rem 2rem;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.2);
+            transition: left 0.5s ease;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary {
+            background: var(--gradient-primary);
+            color: var(--white);
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-success {
+            background: var(--gradient-success);
+            color: var(--white);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: var(--white);
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: var(--white);
+        }
+
+        .btn-info {
+            background: var(--info);
+            color: var(--white);
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Alert */
+        .alert {
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            display: none;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .alert.show {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .alert-success {
+            background: #f0fdf4;
+            color: var(--success);
+            border: 1px solid #bbf7d0;
+        }
+
+        .alert-error {
+            background: #fef2f2;
+            color: var(--danger);
+            border: 1px solid #fecaca;
+        }
+
+        .alert-info {
+            background: #eff6ff;
+            color: var(--info);
+            border: 1px solid #bfdbfe;
+        }
+
+        /* Admin Panel */
+        .admin-container {
+            display: none;
+            width: 100%;
+            background: var(--white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            margin-top: 100px;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .admin-container.active {
+            display: block;
+        }
+
+        .admin-sidebar {
+            width: 250px;
+            background: var(--gradient-dark);
+            color: var(--white);
+            padding: 2rem 0;
+            position: fixed;
+            height: calc(100vh - 100px);
+            overflow-y: auto;
+            z-index: 999;
+            transition: var(--transition);
+        }
+
+        .admin-sidebar-header {
+            padding: 0 1.5rem 2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .admin-sidebar-header h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .admin-menu {
+            list-style: none;
+            padding: 1rem 0;
+        }
+
+        .admin-menu li {
+            margin-bottom: 0.5rem;
+            position: relative;
+        }
+
+        .admin-menu a {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1.5rem;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .admin-menu a::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 3px;
+            background: var(--primary);
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+        }
+
+        .admin-menu a:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--white);
+        }
+
+        .admin-menu a:hover::before,
+        .admin-menu a.active::before {
+            transform: scaleY(1);
+        }
+
+        .admin-menu a.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--white);
+        }
+
+        .admin-content {
+            margin-left: 250px;
+            padding: 2rem;
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--light);
+        }
+
+        .admin-header h1 {
+            font-size: 2rem;
+            color: var(--dark);
+        }
+
+        .admin-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--white);
+            border: 1px solid #e5e7eb;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100px;
+            height: 100px;
+            background: var(--gradient-primary);
+            border-radius: 50%;
+            transform: translate(30px, -30px);
+            opacity: 0.1;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow);
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-icon.primary {
+            background: #eff6ff;
+            color: var(--primary);
+        }
+
+        .stat-icon.success {
+            background: #f0fdf4;
+            color: var(--success);
+        }
+
+        .stat-icon.warning {
+            background: #fffbeb;
+            color: var(--warning);
+        }
+
+        .stat-icon.info {
+            background: #eff6ff;
+            color: var(--info);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            color: var(--gray);
+            font-size: 0.875rem;
+        }
+
+        /* Table */
+        .table-container {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            border: 1px solid #e5e7eb;
+            box-shadow: var(--shadow);
+        }
+
+        .table-header {
+            background: var(--light);
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table-header h2 {
+            font-size: 1.25rem;
+            color: var(--dark);
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: var(--light);
+        }
+
+        th {
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 1rem;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        tbody tr {
+            transition: var(--transition);
+        }
+
+        tbody tr:hover {
+            background: #fafafa;
+        }
+
+        .voucher-img {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .voucher-img:hover {
+            transform: scale(1.1);
+        }
+
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: #f0fdf4;
+            color: var(--success);
+        }
+
+        .badge-warning {
+            background: #fffbeb;
+            color: var(--warning);
+        }
+
+        .badge-danger {
+            background: #fef2f2;
+            color: var(--danger);
+        }
+
+        .badge-info {
+            background: #eff6ff;
+            color: var(--info);
+        }
+
+        /* Participant Actions */
+        .participant-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .modal.show {
+            display: flex;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .modal-content {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: modalSlide 0.3s ease-out;
+        }
+
+        @keyframes modalSlide {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .modal-header {
+            padding: 2rem;
+            border-bottom: 1px solid var(--light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            font-size: 1.5rem;
+            color: var(--dark);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--gray);
+            cursor: pointer;
+            padding: 0.5rem;
+            transition: var(--transition);
+        }
+
+        .modal-close:hover {
+            color: var(--danger);
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: 2rem;
+        }
+
+        /* Participant Review */
+        .participant-review {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .participant-info {
+            background: var(--light);
+            padding: 1.5rem;
+            border-radius: 12px;
+        }
+
+        .participant-info h4 {
+            color: var(--dark);
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: var(--gray);
+        }
+
+        .info-value {
+            color: var(--dark);
+        }
+
+        .voucher-review {
+            text-align: center;
+        }
+
+        .voucher-review h4 {
+            color: var(--dark);
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .voucher-review img {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin-bottom: 1rem;
+        }
+
+        .ticket-assignment {
+            background: #eff6ff;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+        }
+
+        .ticket-assignment h4 {
+            color: var(--dark);
+            margin-bottom: 1rem;
+        }
+
+        .ticket-input-group {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .ticket-input {
+            flex: 1;
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .ticket-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .modal-footer {
+            padding: 1.5rem 2rem;
+            border-top: 1px solid var(--light);
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+        }
+
+        /* Toast Notification */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 3000;
+        }
+
+        .toast {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            box-shadow: var(--shadow-lg);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            min-width: 300px;
+            animation: slideInRight 0.3s ease-out;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .toast.success {
+            border-left: 4px solid var(--success);
+        }
+
+        .toast.error {
+            border-left: 4px solid var(--danger);
+        }
+
+        .toast.info {
+            border-left: 4px solid var(--info);
+        }
+
+        .toast-icon {
+            font-size: 1.5rem;
+        }
+
+        .toast.success .toast-icon {
+            color: var(--success);
+        }
+
+        .toast.error .toast-icon {
+            color: var(--danger);
+        }
+
+        .toast.info .toast-icon {
+            color: var(--info);
+        }
+
+        .toast-content {
+            flex: 1;
+        }
+
+        .toast-title {
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 0.25rem;
+        }
+
+        .toast-message {
+            color: var(--gray);
+            font-size: 0.875rem;
+        }
+
+        /* QR Section */
+        .qr-section {
+            text-align: center;
+            padding: 3rem;
+        }
+
+        .qr-container {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 3rem;
+            box-shadow: var(--shadow);
+            display: inline-block;
+            margin: 2rem 0;
+        }
+
+        .qr-code {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            display: inline-block;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        .qr-code img {
+            width: 200px;
+            height: 200px;
+        }
+
+        .qr-text {
+            margin-top: 1rem;
+            color: var(--gray);
+            font-size: 0.875rem;
+        }
+
+        .link-container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        /* Loading */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--white);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .admin-sidebar {
+                transform: translateX(-100%);
+            }
+
+            .admin-sidebar.active {
+                transform: translateX(0);
+            }
+
+            .admin-content {
+                margin-left: 0;
+            }
+
+            .admin-header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+
+            .admin-actions {
+                width: 100%;
+                justify-content: flex-start;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 1rem;
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-menu {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 0.5rem;
+            }
+
+            .nav-link {
+                padding: 0.5rem;
+                font-size: 0.9rem;
+            }
+
+            .nav-brand {
+                font-size: 1.5rem;
+            }
+
+            .main-container {
+                padding: 100px 10px 20px;
+            }
+
+            .card {
+                max-width: 100%;
+            }
+
+            .card-header,
+            .card-body {
+                padding: 1.5rem;
+            }
+
+            .admin-content {
+                padding: 1rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .table-header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+
+            .participant-review {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                margin: 1rem;
+            }
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-top: 2rem;
+        }
+
+        .footer a {
+            color: var(--white);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        /* Mobile Menu Toggle */
+        .mobile-menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--primary);
+            cursor: pointer;
+        }
+
+        @media (max-width: 1024px) {
+            .mobile-menu-toggle {
+                display: block;
+                position: fixed;
+                top: 20px;
+                left: 20px;
+                z-index: 1001;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Connection Status -->
+    <div class="connection-status connecting" id="connectionStatus">
+        <i class="fas fa-wifi connection-icon" id="connectionIcon"></i>
+        <span id="connectionText">Conectando con la base de datos...</span>
+    </div>
+
+    <!-- Mobile Menu Toggle -->
+    <button class="mobile-menu-toggle" id="mobileMenuToggle">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-brand">
+            <i class="fas fa-gift"></i>
+            <span>RapiRifa LIZBETH</span>
+        </div>
+        <div class="nav-menu">
+            <a class="nav-link active" onclick="showView('dashboard')">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>Dashboard</span>
+                <span class="notification-badge" id="pendingBadge" style="display: none;">0</span>
+            </a>
+            <a class="nav-link" onclick="showView('participants')">
+                <i class="fas fa-users"></i>
+                <span>Participantes</span>
+            </a>
+            <a class="nav-link" onclick="showView('pending')">
+                <i class="fas fa-clock"></i>
+                <span>Pendientes</span>
+                <span class="notification-badge" id="pendingBadge2" style="display: none;">0</span>
+            </a>
+            <a class="nav-link" onclick="showView('raffles')">
+                <i class="fas fa-dice"></i>
+                <span>Sorteos</span>
+            </a>
+            <a class="nav-link" onclick="showView('qr')">
+                <i class="fas fa-qrcode"></i>
+                <span>Formulario QR</span>
+            </a>
+            <a class="nav-link" onclick="exportData()">
+                <i class="fas fa-file-excel"></i>
+                <span>Exportar Excel</span>
+            </a>
+            <a class="nav-link" onclick="confirmClearData()">
+                <i class="fas fa-trash"></i>
+                <span>Limpiar Datos</span>
+            </a>
+            <a class="nav-link" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Salir</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Login View -->
+    <div class="main-container" id="loginView">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-lock" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                <h1>Rapi Rifa</h1>
+                <p>Panel Administrativo Profesional</p>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-error" id="loginError">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span id="loginErrorText"></span>
+                </div>
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label class="form-label">Usuario</label>
+                        <input type="text" class="form-control" id="username" placeholder="Ingresa tu usuario" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Contraseña</label>
+                        <input type="password" class="form-control" id="password" placeholder="Ingresa tu contraseña" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Iniciar Sesión
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Registration Form View -->
+    <div class="main-container" id="registrationView" style="display: none;">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-ticket-alt" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                <h1>Rapi Rifa</h1>
+                <p>Formulario de Participación</p>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-success" id="successAlert">
+                    <i class="fas fa-check-circle"></i>
+                    <span>¡Participación registrada exitosamente! Esperando aprobación.</span>
+                </div>
+                <div class="alert alert-error" id="errorAlert">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span id="errorText"></span>
+                </div>
+                <form id="registrationForm">
+                    <div class="form-group">
+                        <label class="form-label">
+                            Nombres y Apellidos <span class="required">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="fullName" placeholder="Ej: Juan Pérez García" required>
+                        <div class="error-message">Por favor ingresa tu nombre completo</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">
+                            Número de Celular (Yape) <span class="required">*</span>
+                        </label>
+                        <input type="tel" class="form-control" id="phoneNumber" placeholder="Ej: 987654321" pattern="[0-9]{9}" required>
+                        <div class="error-message">Ingresa un número de 9 dígitos</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">
+                            Monto Pagado (S/) <span class="required">*</span>
+                        </label>
+                        <input type="number" class="form-control" id="paymentAmount" placeholder="Ej: 10.00" step="0.01" min="0" required>
+                        <div class="error-message">Ingresa el monto pagado</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">
+                            Captura del Pago Yape <span class="required">*</span>
+                        </label>
+                        <div class="file-upload-wrapper">
+                            <input type="file" class="file-upload-input" id="paymentProof" accept="image/*" required>
+                            <label for="paymentProof" class="file-upload-label" id="fileLabel">
+                                <i class="fas fa-cloud-upload-alt" style="font-size: 2rem;"></i>
+                                <div>
+                                    <div style="font-weight: 600;">Haz clic para subir el voucher</div>
+                                    <div style="font-size: 0.875rem; color: var(--gray);">PNG, JPG hasta 5MB</div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="image-preview" id="imagePreview"></div>
+                        <div class="error-message">Debes adjuntar el voucher de pago</div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" id="submitBtn">
+                        <i class="fas fa-paper-plane"></i>
+                        Enviar Participación
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Panel -->
+    <div class="admin-container" id="adminPanel">
+        <!-- Sidebar -->
+        <div class="admin-sidebar" id="adminSidebar">
+            <div class="admin-sidebar-header">
+                <h2>
+                    <i class="fas fa-gift"></i>
+                    Rapi Rifa
+                </h2>
+            </div>
+            <ul class="admin-menu">
+                <li><a class="active" onclick="showView('dashboard')"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                <li><a onclick="showView('participants')"><i class="fas fa-users"></i> Participantes</a></li>
+                <li><a onclick="showView('pending')"><i class="fas fa-clock"></i> Pendientes de Aprobación</a></li>
+                <li><a onclick="showView('raffles')"><i class="fas fa-dice"></i> Sorteos</a></li>
+                <li><a onclick="showView('qr')"><i class="fas fa-qrcode"></i> Formulario QR</a></li>
+                <li><a onclick="showView('settings')"><i class="fas fa-cog"></i> Configuración</a></li>
+            </ul>
+        </div>
+
+        <!-- Content -->
+        <div class="admin-content">
+            <!-- Dashboard Section -->
+            <div id="dashboardSection">
+                <div class="admin-header">
+                    <h1>Dashboard</h1>
+                    <div class="admin-actions">
+                        <button class="btn btn-primary" onclick="showRegistrationForm()">
+                            <i class="fas fa-plus"></i>
+                            Agregar Participante
+                        </button>
+                        <button class="btn btn-success" onclick="exportData()">
+                            <i class="fas fa-file-excel"></i>
+                            Exportar Excel
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon primary">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-value" id="totalParticipants">0</div>
+                        <div class="stat-label">Total Participantes</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon success">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-value" id="approvedParticipants">0</div>
+                        <div class="stat-label">Participantes Aprobados</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon warning">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-value" id="pendingParticipants">0</div>
+                        <div class="stat-label">Pendientes de Aprobación</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon info">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                        <div class="stat-value" id="totalAmount">S/ 0.00</div>
+                        <div class="stat-label">Monto Total Recaudado</div>
+                    </div>
+                </div>
+                
+                <div class="table-container">
+                    <div class="table-header">
+                        <h2>Últimos Participantes</h2>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Nombre Completo</th>
+                                    <th>Celular Yape</th>
+                                    <th>Monto</th>
+                                    <th>Ticket</th>
+                                    <th>Estado</th>
+                                    <th>Fecha Registro</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentParticipantsTableBody">
+                                <!-- Recent participants will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Participants Section -->
+            <div id="participantsSection" style="display: none;">
+                <div class="admin-header">
+                    <h1>Participantes Aprobados</h1>
+                    <div class="admin-actions">
+                        <button class="btn btn-success" onclick="exportData()">
+                            <i class="fas fa-file-excel"></i>
+                            Exportar Excel
+                        </button>
+                        <button class="btn btn-primary" onclick="showRegistrationForm()">
+                            <i class="fas fa-plus"></i>
+                            Agregar Participante
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="table-container">
+                    <div class="table-header">
+                        <h2>Lista de Participantes Aprobados</h2>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Nombre Completo</th>
+                                    <th>Celular Yape</th>
+                                    <th>Monto</th>
+                                    <th>Ticket Asignado</th>
+                                    <th>Fecha Registro</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="approvedParticipantsTableBody">
+                                <!-- Approved participants will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pending Section -->
+            <div id="pendingSection" style="display: none;">
+                <div class="admin-header">
+                    <h1>Participantes Pendientes de Aprobación</h1>
+                    <div class="admin-actions">
+                        <button class="btn btn-warning" onclick="approveAllPending()">
+                            <i class="fas fa-check-double"></i>
+                            Aprobar Todos
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="table-container">
+                    <div class="table-header">
+                        <h2>Lista de Participantes Pendientes</h2>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Nombre Completo</th>
+                                    <th>Celular Yape</th>
+                                    <th>Monto</th>
+                                    <th>Fecha Registro</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pendingParticipantsTableBody">
+                                <!-- Pending participants will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Raffles Section -->
+            <div id="rafflesSection" style="display: none;">
+                <div class="admin-header">
+                    <h1>Sorteos</h1>
+                    <div class="admin-actions">
+                        <button class="btn btn-primary" onclick="showCreateRaffleModal()">
+                            <i class="fas fa-plus"></i>
+                            Crear Sorteo
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="rafflesList">
+                    <!-- Raffles will be loaded here -->
+                </div>
+            </div>
+
+            <!-- QR Section -->
+            <div id="qrSection" style="display: none;">
+                <div class="admin-header">
+                    <h1>Compartir Formulario</h1>
+                </div>
+                
+                <div class="qr-section">
+                    <div class="qr-container">
+                        <div class="qr-code">
+                            <div id="qrcode"></div>
+                            <div class="qr-text">
+                                Escanea este código para acceder al formulario de participación
+                            </div>
+                        </div>
+                        
+                        <div class="link-container">
+                            <div class="form-group">
+                                <label class="form-label">Link del Formulario</label>
+                                <div style="display: flex; gap: 1rem;">
+                                    <input type="text" class="form-control" id="formLink" readonly>
+                                    <button class="btn btn-primary" onclick="copyLink()">
+                                        <i class="fas fa-copy"></i>
+                                        Copiar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Section -->
+            <div id="settingsSection" style="display: none;">
+                <div class="admin-header">
+                    <h1>Configuración</h1>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Configuración General</h3>
+                    </div>
+                    <div class="card-body">
+                        <form id="settingsForm">
+                            <div class="form-group">
+                                <label class="form-label">Nombre del Sistema</label>
+                                <input type="text" class="form-control" id="systemName" value="Rapi Rifa">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Precio del Boleto (S/)</label>
+                                <input type="number" class="form-control" id="ticketPrice" value="10.00" step="0.01" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Descripción del Sorteo</label>
+                                <textarea class="form-control" id="raffleDescription" rows="3">Participa y gana increíbles premios</textarea>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Prefijo de Tickets</label>
+                                <input type="text" class="form-control" id="ticketPrefix" value="RIFA" maxlength="10">
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i>
+                                Guardar Configuración
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Participant Review Modal -->
+    <div class="modal" id="participantReviewModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Revisión de Participante</h3>
+                <button class="modal-close" onclick="closeParticipantReviewModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="participant-review">
+                    <div class="participant-info">
+                        <h4>Información del Participante</h4>
+                        <div class="info-item">
+                            <span class="info-label">Nombre Completo:</span>
+                            <span class="info-value" id="reviewName"></span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Celular Yape:</span>
+                            <span class="info-value" id="reviewPhone"></span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Monto Pagado:</span>
+                            <span class="info-value" id="reviewAmount"></span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Fecha Registro:</span>
+                            <span class="info-value" id="reviewDate"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="voucher-review">
+                        <h4>Voucher de Pago</h4>
+                        <img id="reviewVoucher" src="" alt="Voucher">
+                        <div class="form-group">
+                            <label class="form-label">¿El voucher es correcto?</label>
+                            <div style="display: flex; gap: 1rem;">
+                                <button class="btn btn-success" onclick="markVoucherCorrect(true)">
+                                    <i class="fas fa-check"></i>
+                                    Correcto
+                                </button>
+                                <button class="btn btn-danger" onclick="markVoucherCorrect(false)">
+                                    <i class="fas fa-times"></i>
+                                    Incorrecto
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="ticket-assignment" id="ticketAssignment" style="display: none;">
+                    <h4>Asignar Ticket</h4>
+                    <div class="ticket-input-group">
+                        <input type="text" class="ticket-input" id="ticketNumber" placeholder="Ej: RIFA-001">
+                        <button class="btn btn-primary" onclick="assignTicket()">
+                            <i class="fas fa-ticket-alt"></i>
+                            Asignar Ticket
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeParticipantReviewModal()">
+                    <i class="fas fa-times"></i>
+                    Cerrar
+                </button>
+                <button class="btn btn-success" id="approveBtn" onclick="approveParticipant()" style="display: none;">
+                    <i class="fas fa-check"></i>
+                    Aprobar Participante
+                </button>
+                <button class="btn btn-danger" id="rejectBtn" onclick="rejectParticipant()" style="display: none;">
+                    <i class="fas fa-times"></i>
+                    Rechazar Participante
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- QR Code Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-database-compat.js"></script>
+    
+    <script>
+        // Configuración de Firebase - CON TUS CREDENCIALES REALES
+        const firebaseConfig = {
+            apiKey: "AIzaSyCB0J4IAD7BaJzWPfkim_VK77tdJTIVG_w",
+            authDomain: "mirifa-ad9a9.firebaseapp.com",
+            databaseURL: "https://mirifa-ad9a9-default-rtdb.firebaseio.com",
+            projectId: "mirifa-ad9a9",
+            storageBucket: "mirifa-ad9a9.firebasestorage.app",
+            messagingSenderId: "996517411374",
+            appId: "1:996517411374:web:b3a227f6b86e183f29dbf"
+        };
+
+        // Inicializar Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        // Referencias a la base de datos
+        const participantsRef = database.ref('participants');
+        const settingsRef = database.ref('settings');
+        const ticketCounterRef = database.ref('ticketCounter');
+
+        // Configuration
+        const CONFIG = {
+            adminCredentials: {
+                username: 'admin',
+                password: 'rapi2024'
+            },
+            storageKey: 'rapi_rifa_participants',
+            rafflesKey: 'rapi_rifa_raffles',
+            settingsKey: 'rapi_rifa_settings',
+            sessionKey: 'rapi_rifa_session',
+            ticketCounterKey: 'rapi_rifa_ticket_counter'
+        };
+
+        // State
+        let currentView = 'login';
+        let participants = [];
+        let raffles = [];
+        let settings = {
+            systemName: 'Rapi Rifa',
+            ticketPrice: 10.00,
+            raffleDescription: 'Participa y gana increíbles premios',
+            ticketPrefix: 'RIFA'
+        };
+        let ticketCounter = 1;
+        let currentReviewParticipant = null;
+        let voucherCorrect = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            checkSession();
+            setupEventListeners();
+            updateFormLink();
+            loadSettings();
+            updatePendingBadges();
+            
+            // Escuchar cambios en la base de datos en tiempo real
+            setupRealtimeListeners();
+            
+            // Verificar conexión a Firebase
+            checkConnection();
+        });
+
+        // Configurar listeners en tiempo real
+        function setupRealtimeListeners() {
+            // Escuchar cambios en participantes
+            participantsRef.on('value', (snapshot) => {
+                const data = snapshot.val();
+                participants = data ? Object.values(data) : [];
+                
+                if (currentView === 'admin') {
+                    loadDashboard();
+                    updatePendingBadges();
+                }
+                
+                updateConnectionStatus('Conectado', 'connected');
+            }, (error) => {
+                console.error("Error al obtener participantes:", error);
+                updateConnectionStatus('Error de conexión', 'disconnected');
+            });
+
+            // Escuchar cambios en configuración
+            settingsRef.on('value', (snapshot) => {
+                const data = snapshot.val();
+                if (data) {
+                    settings = data;
+                    if (currentView === 'settings') {
+                        loadSettings();
+                    }
+                }
+            });
+
+            // Escuchar cambios en contador de tickets
+            ticketCounterRef.on('value', (snapshot) => {
+                const data = snapshot.val();
+                if (data) {
+                    ticketCounter = data;
+                }
+            });
+        }
+
+        // Verificar estado de conexión
+        function checkConnection() {
+            const connectedRef = database.ref('.info/connected');
+            connectedRef.on('value', (snapshot) => {
+                if (snapshot.val() === true) {
+                    updateConnectionStatus('Conectado', 'connected');
+                } else {
+                    updateConnectionStatus('Desconectado', 'disconnected');
+                }
+            });
+        }
+
+        // Actualizar estado de conexión
+        function updateConnectionStatus(message, status) {
+            const connectionStatus = document.getElementById('connectionStatus');
+            const connectionIcon = document.getElementById('connectionIcon');
+            const connectionText = document.getElementById('connectionText');
+            
+            connectionStatus.className = `connection-status ${status}`;
+            connectionText.textContent = message;
+            
+            if (status === 'connected') {
+                connectionIcon.className = 'fas fa-check-circle';
+            } else if (status === 'disconnected') {
+                connectionIcon.className = 'fas fa-times-circle';
+            } else {
+                connectionIcon.className = 'fas fa-wifi connection-icon';
+            }
+        }
+
+        // Update pending badges
+        function updatePendingBadges() {
+            const pendingCount = participants.filter(p => p.status === 'pending').length;
+            const badges = document.querySelectorAll('.notification-badge');
+            
+            badges.forEach(badge => {
+                if (pendingCount > 0) {
+                    badge.textContent = pendingCount;
+                    badge.style.display = 'flex';
+                } else {
+                    badge.style.display = 'none';
+                }
+            });
+        }
+
+        // Check if user is already logged in
+        function checkSession() {
+            const session = localStorage.getItem(CONFIG.sessionKey);
+            if (session === 'true') {
+                showAdminPanel();
+            }
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Login form
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+            
+            // Registration form
+            document.getElementById('registrationForm').addEventListener('submit', handleRegistration);
+            
+            // File upload
+            document.getElementById('paymentProof').addEventListener('change', handleFileUpload);
+            
+            // Settings form
+            document.getElementById('settingsForm').addEventListener('submit', handleSettings);
+            
+            // Mobile menu toggle
+            document.getElementById('mobileMenuToggle').addEventListener('click', toggleMobileMenu);
+        }
+
+        // Toggle mobile menu
+        function toggleMobileMenu() {
+            const sidebar = document.getElementById('adminSidebar');
+            sidebar.classList.toggle('active');
+        }
+
+        // Handle login
+        function handleLogin(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (username === CONFIG.adminCredentials.username && 
+                password === CONFIG.adminCredentials.password) {
+                localStorage.setItem(CONFIG.sessionKey, 'true');
+                showAdminPanel();
+            } else {
+                showLoginError('Usuario o contraseña incorrectos');
+            }
+        }
+
+        // Show login error
+        function showLoginError(message) {
+            const errorDiv = document.getElementById('loginError');
+            document.getElementById('loginErrorText').textContent = message;
+            errorDiv.classList.add('show');
+            setTimeout(() => errorDiv.classList.remove('show'), 3000);
+        }
+
+        // Show admin panel
+        function showAdminPanel() {
+            document.getElementById('loginView').style.display = 'none';
+            document.getElementById('registrationView').style.display = 'none';
+            document.getElementById('adminPanel').classList.add('active');
+            document.getElementById('navbar').classList.add('active');
+            currentView = 'admin';
+            
+            loadDashboard();
+            updatePendingBadges();
+        }
+
+        // Load dashboard
+        function loadDashboard() {
+            updateStats();
+            loadRecentParticipants();
+        }
+
+        // Update statistics
+        function updateStats() {
+            const totalParticipants = participants.length;
+            const approvedParticipants = participants.filter(p => p.status === 'approved').length;
+            const pendingParticipants = participants.filter(p => p.status === 'pending').length;
+            const totalAmount = participants
+                .filter(p => p.status === 'approved')
+                .reduce((sum, p) => sum + (p.paymentAmount || 0), 0);
+            
+            document.getElementById('totalParticipants').textContent = totalParticipants;
+            document.getElementById('approvedParticipants').textContent = approvedParticipants;
+            document.getElementById('pendingParticipants').textContent = pendingParticipants;
+            document.getElementById('totalAmount').textContent = `S/ ${totalAmount.toFixed(2)}`;
+        }
+
+        // Load recent participants
+        function loadRecentParticipants() {
+            const tbody = document.getElementById('recentParticipantsTableBody');
+            tbody.innerHTML = '';
+            
+            // Sort by date (newest first) and take only first 10
+            const sortedParticipants = [...participants]
+                .sort((a, b) => new Date(b.registrationDate) - new Date(a.registrationDate))
+                .slice(0, 10);
+            
+            sortedParticipants.forEach((participant, index) => {
+                const row = createParticipantRow(participant, index + 1, true);
+                tbody.appendChild(row);
+            });
+        }
+
+        // Load approved participants
+        function loadApprovedParticipants() {
+            const tbody = document.getElementById('approvedParticipantsTableBody');
+            tbody.innerHTML = '';
+            
+            const approvedParticipants = participants.filter(p => p.status === 'approved');
+            
+            approvedParticipants.forEach((participant, index) => {
+                const row = createApprovedParticipantRow(participant, index + 1);
+                tbody.appendChild(row);
+            });
+        }
+
+        // Load pending participants
+        function loadPendingParticipants() {
+            const tbody = document.getElementById('pendingParticipantsTableBody');
+            tbody.innerHTML = '';
+            
+            const pendingParticipants = participants.filter(p => p.status === 'pending');
+            
+            pendingParticipants.forEach((participant, index) => {
+                const row = createPendingParticipantRow(participant, index + 1);
+                tbody.appendChild(row);
+            });
+        }
+
+        // Create participant row for dashboard
+        function createParticipantRow(participant, index, showActions) {
+            const row = document.createElement('tr');
+            const date = new Date(participant.registrationDate);
+            const formattedDate = date.toLocaleDateString('es-PE') + ' ' + date.toLocaleTimeString('es-PE', {hour: '2-digit', minute: '2-digit'});
+            
+            const statusBadge = getStatusBadge(participant.status);
+            const ticketDisplay = participant.ticketNumber || '-';
+            
+            row.innerHTML = `
+                <td>${index}</td>
+                <td>${participant.fullName}</td>
+                <td>${participant.phoneNumber}</td>
+                <td>S/ ${participant.paymentAmount.toFixed(2)}</td>
+                <td>${ticketDisplay}</td>
+                <td>${statusBadge}</td>
+                <td>${formattedDate}</td>
+                <td>
+                    ${showActions ? `
+                        <div class="participant-actions">
+                            ${participant.status === 'pending' ? 
+                                `<button class="btn btn-sm btn-primary" onclick="reviewParticipant(${participant.id})">
+                                    <i class="fas fa-eye"></i> Revisar
+                                </button>` : 
+                                `<button class="btn btn-sm btn-info" onclick="viewParticipant(${participant.id})">
+                                    <i class="fas fa-eye"></i> Ver
+                                </button>`
+                            }
+                        </div>
+                    ` : '-'}
+                </td>
+            `;
+            return row;
+        }
+
+        // Create approved participant row
+        function createApprovedParticipantRow(participant, index) {
+            const row = document.createElement('tr');
+            const date = new Date(participant.registrationDate);
+            const formattedDate = date.toLocaleDateString('es-PE') + ' ' + date.toLocaleTimeString('es-PE', {hour: '2-digit', minute: '2-digit'});
+            
+            row.innerHTML = `
+                <td>${index}</td>
+                <td>${participant.fullName}</td>
+                <td>${participant.phoneNumber}</td>
+                <td>S/ ${participant.paymentAmount.toFixed(2)}</td>
+                <td><strong>${participant.ticketNumber}</strong></td>
+                <td>${formattedDate}</td>
+                <td>
+                    <div class="participant-actions">
+                        <button class="btn btn-sm btn-info" onclick="viewParticipant(${participant.id})">
+                            <i class="fas fa-eye"></i> Ver
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteParticipant(${participant.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </td>
+            `;
+            return row;
+        }
+
+        // Create pending participant row
+        function createPendingParticipantRow(participant, index) {
+            const row = document.createElement('tr');
+            const date = new Date(participant.registrationDate);
+            const formattedDate = date.toLocaleDateString('es-PE') + ' ' + date.toLocaleTimeString('es-PE', {hour: '2-digit', minute: '2-digit'});
+            
+            row.innerHTML = `
+                <td>${index}</td>
+                <td>${participant.fullName}</td>
+                <td>${participant.phoneNumber}</td>
+                <td>S/ ${participant.paymentAmount.toFixed(2)}</td>
+                <td>${formattedDate}</td>
+                <td>
+                    <div class="participant-actions">
+                        <button class="btn btn-sm btn-primary" onclick="reviewParticipant(${participant.id})">
+                            <i class="fas fa-eye"></i> Revisar
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="quickReject(${participant.id})">
+                            <i class="fas fa-times"></i> Rechazar
+                        </button>
+                    </div>
+                </td>
+            `;
+            return row;
+        }
+
+        // Get status badge HTML
+        function getStatusBadge(status) {
+            switch(status) {
+                case 'approved':
+                    return '<span class="badge badge-success">Aprobado</span>';
+                case 'pending':
+                    return '<span class="badge badge-warning">Pendiente</span>';
+                case 'rejected':
+                    return '<span class="badge badge-danger">Rechazado</span>';
+                default:
+                    return '<span class="badge badge-info">Desconocido</span>';
+            }
+        }
+
+        // Review participant
+        function reviewParticipant(id) {
+            const participant = participants.find(p => p.id === id);
+            if (!participant) return;
+            
+            currentReviewParticipant = participant;
+            voucherCorrect = null;
+            
+            // Fill modal with participant data
+            document.getElementById('reviewName').textContent = participant.fullName;
+            document.getElementById('reviewPhone').textContent = participant.phoneNumber;
+            document.getElementById('reviewAmount').textContent = `S/ ${participant.paymentAmount.toFixed(2)}`;
+            document.getElementById('reviewDate').textContent = new Date(participant.registrationDate).toLocaleString('es-PE');
+            document.getElementById('reviewVoucher').src = participant.paymentProof;
+            
+            // Reset UI
+            document.getElementById('ticketAssignment').style.display = 'none';
+            document.getElementById('approveBtn').style.display = 'none';
+            document.getElementById('rejectBtn').style.display = 'none';
+            
+            // Show modal
+            document.getElementById('participantReviewModal').classList.add('show');
+        }
+
+        // Mark voucher as correct/incorrect
+        function markVoucherCorrect(isCorrect) {
+            voucherCorrect = isCorrect;
+            
+            if (isCorrect) {
+                document.getElementById('ticketAssignment').style.display = 'block';
+                document.getElementById('approveBtn').style.display = 'inline-flex';
+                document.getElementById('rejectBtn').style.display = 'none';
+                
+                // Generate default ticket number
+                const ticketNumber = generateTicketNumber();
+                document.getElementById('ticketNumber').value = ticketNumber;
+            } else {
+                document.getElementById('ticketAssignment').style.display = 'none';
+                document.getElementById('approveBtn').style.display = 'none';
+                document.getElementById('rejectBtn').style.display = 'inline-flex';
+            }
+        }
+
+        // Generate ticket number
+        function generateTicketNumber() {
+            const prefix = settings.ticketPrefix || 'RIFA';
+            const number = String(ticketCounter).padStart(4, '0');
+            return `${prefix}-${number}`;
+        }
+
+        // Assign ticket
+        function assignTicket() {
+            const ticketNumber = document.getElementById('ticketNumber').value.trim();
+            if (!ticketNumber) {
+                showToast('Por favor ingresa un número de ticket', 'error');
+                return;
+            }
+            
+            // Check if ticket already exists
+            if (participants.some(p => p.ticketNumber === ticketNumber)) {
+                showToast('Este número de ticket ya está asignado', 'error');
+                return;
+            }
+            
+            // Assign ticket to participant
+            currentReviewParticipant.ticketNumber = ticketNumber;
+            showToast('Ticket asignado correctamente', 'success');
+        }
+
+        // Approve participant
+        function approveParticipant() {
+            if (!currentReviewParticipant) return;
+            
+            if (!voucherCorrect) {
+                showToast('Debes verificar que el voucher es correcto', 'error');
+                return;
+            }
+            
+            if (!currentReviewParticipant.ticketNumber) {
+                showToast('Debes asignar un número de ticket', 'error');
+                return;
+            }
+            
+            // Update participant status
+            const participantIndex = participants.findIndex(p => p.id === currentReviewParticipant.id);
+            if (participantIndex !== -1) {
+                participants[participantIndex].status = 'approved';
+                participants[participantIndex].approvalDate = new Date().toISOString();
+                
+                // Increment ticket counter
+                ticketCounter++;
+                
+                // Save to Firebase
+                participantsRef.child(currentReviewParticipant.id).update({
+                    status: 'approved',
+                    approvalDate: new Date().toISOString(),
+                    ticketNumber: currentReviewParticipant.ticketNumber
+                });
+                
+                ticketCounterRef.set(ticketCounter);
+                
+                // Show success message
+                showToast(`Participante aprobado con ticket ${currentReviewParticipant.ticketNumber}`, 'success');
+                
+                // Close modal
+                closeParticipantReviewModal();
+            }
+        }
+
+        // Reject participant
+        function rejectParticipant() {
+            if (!currentReviewParticipant) return;
+            
+            if (confirm('¿Estás seguro de rechazar a este participante?')) {
+                // Update participant status
+                const participantIndex = participants.findIndex(p => p.id === currentReviewParticipant.id);
+                if (participantIndex !== -1) {
+                    participants[participantIndex].status = 'rejected';
+                    participants[participantIndex].rejectionDate = new Date().toISOString();
+                    
+                    // Save to Firebase
+                    participantsRef.child(currentReviewParticipant.id).update({
+                        status: 'rejected',
+                        rejectionDate: new Date().toISOString()
+                    });
+                    
+                    // Show success message
+                    showToast('Participante rechazado', 'info');
+                    
+                    // Close modal
+                    closeParticipantReviewModal();
+                }
+            }
+        }
+
+        // Quick reject
+        function quickReject(id) {
+            if (!confirm('¿Estás seguro de rechazar a este participante?')) return;
+            
+            const participantIndex = participants.findIndex(p => p.id === id);
+            if (participantIndex !== -1) {
+                participants[participantIndex].status = 'rejected';
+                participants[participantIndex].rejectionDate = new Date().toISOString();
+                
+                // Save to Firebase
+                participantsRef.child(id).update({
+                    status: 'rejected',
+                    rejectionDate: new Date().toISOString()
+                });
+                
+                showToast('Participante rechazado', 'info');
+            }
+        }
+
+        // Approve all pending
+        function approveAllPending() {
+            const pendingParticipants = participants.filter(p => p.status === 'pending');
+            if (pendingParticipants.length === 0) {
+                showToast('No hay participantes pendientes', 'info');
+                return;
+            }
+            
+            if (!confirm(`¿Estás seguro de aprobar todos los ${pendingParticipants.length} participantes pendientes?`)) return;
+            
+            pendingParticipants.forEach(participant => {
+                const index = participants.findIndex(p => p.id === participant.id);
+                if (index !== -1) {
+                    participants[index].status = 'approved';
+                    participants[index].ticketNumber = generateTicketNumber();
+                    participants[index].approvalDate = new Date().toISOString();
+                    ticketCounter++;
+                    
+                    // Save to Firebase
+                    participantsRef.child(participant.id).update({
+                        status: 'approved',
+                        ticketNumber: participants[index].ticketNumber,
+                        approvalDate: new Date().toISOString()
+                    });
+                }
+            });
+            
+            // Update ticket counter
+            ticketCounterRef.set(ticketCounter);
+            
+            showToast(`${pendingParticipants.length} participantes aprobados`, 'success');
+        }
+
+        // Close participant review modal
+        function closeParticipantReviewModal() {
+            document.getElementById('participantReviewModal').classList.remove('show');
+            currentReviewParticipant = null;
+            voucherCorrect = null;
+        }
+
+        // Handle registration
+        function handleRegistration(e) {
+            e.preventDefault();
+            
+            if (!validateForm()) return;
+            
+            const participant = {
+                id: Date.now().toString(),
+                fullName: document.getElementById('fullName').value,
+                phoneNumber: document.getElementById('phoneNumber').value,
+                paymentAmount: parseFloat(document.getElementById('paymentAmount').value),
+                paymentProof: document.getElementById('imagePreview').querySelector('img')?.src || '',
+                registrationDate: new Date().toISOString(),
+                status: 'pending', // pending, approved, rejected
+                ticketNumber: null
+            };
+            
+            // Save to Firebase
+            participantsRef.child(participant.id).set(participant)
+                .then(() => {
+                    showSuccessAlert();
+                    resetForm();
+                })
+                .catch((error) => {
+                    console.error("Error al guardar participante:", error);
+                    showError('Error al registrar participación. Intenta nuevamente.');
+                });
+        }
+
+        // Validate form
+        function validateForm() {
+            let isValid = true;
+            const fields = ['fullName', 'phoneNumber', 'paymentAmount'];
+            
+            fields.forEach(fieldId => {
+                const field = document.getElementById(fieldId);
+                const errorMsg = field.parentElement.querySelector('.error-message');
+                
+                if (!field.value.trim()) {
+                    field.classList.add('error');
+                    errorMsg.classList.add('show');
+                    isValid = false;
+                } else {
+                    field.classList.remove('error');
+                    errorMsg.classList.remove('show');
+                }
+            });
+            
+            // Validate phone number
+            const phone = document.getElementById('phoneNumber');
+            if (phone.value && !/^[0-9]{9}$/.test(phone.value)) {
+                phone.classList.add('error');
+                phone.parentElement.querySelector('.error-message').classList.add('show');
+                isValid = false;
+            }
+            
+            // Validate file
+            const fileInput = document.getElementById('paymentProof');
+            if (!fileInput.files.length) {
+                document.getElementById('fileLabel').parentElement.querySelector('.error-message').classList.add('show');
+                isValid = false;
+            }
+            
+            return isValid;
+        }
+
+        // Handle file upload
+        function handleFileUpload(e) {
+            const file = e.target.files[0];
+            if (file) {
+                if (file.size > 5 * 1024 * 1024) {
+                    showError('El archivo no debe superar los 5MB');
+                    e.target.value = '';
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('imagePreview').innerHTML = 
+                        `<img src="${e.target.result}" alt="Voucher">`;
+                    document.getElementById('fileLabel').classList.add('has-file');
+                    document.getElementById('fileLabel').innerHTML = `
+                        <i class="fas fa-check-circle" style="font-size: 2rem; color: var(--success);"></i>
+                        <div>
+                            <div style="font-weight: 600;">${file.name}</div>
+                            <div style="font-size: 0.875rem; color: var(--gray);">Click para cambiar</div>
+                        </div>
+                    `;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Show success alert
+        function showSuccessAlert() {
+            const alert = document.getElementById('successAlert');
+            alert.classList.add('show');
+            setTimeout(() => alert.classList.remove('show'), 5000);
+        }
+
+        // Show error alert
+        function showError(message) {
+            document.getElementById('errorText').textContent = message;
+            const alert = document.getElementById('errorAlert');
+            alert.classList.add('show');
+            setTimeout(() => alert.classList.remove('show'), 5000);
+        }
+
+        // Reset form
+        function resetForm() {
+            document.getElementById('registrationForm').reset();
+            document.getElementById('imagePreview').innerHTML = '';
+            document.getElementById('fileLabel').classList.remove('has-file');
+            document.getElementById('fileLabel').innerHTML = `
+                <i class="fas fa-cloud-upload-alt" style="font-size: 2rem;"></i>
+                <div>
+                    <div style="font-weight: 600;">Haz clic para subir el voucher</div>
+                    <div style="font-size: 0.875rem; color: var(--gray);">PNG, JPG hasta 5MB</div>
+                </div>
+            `;
+        }
+
+        // Show view
+        function showView(view) {
+            // Hide all sections
+            document.getElementById('dashboardSection').style.display = 'none';
+            document.getElementById('participantsSection').style.display = 'none';
+            document.getElementById('pendingSection').style.display = 'none';
+            document.getElementById('rafflesSection').style.display = 'none';
+            document.getElementById('qrSection').style.display = 'none';
+            document.getElementById('settingsSection').style.display = 'none';
+            
+            // Update nav
+            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+            document.querySelectorAll('.admin-menu a').forEach(link => link.classList.remove('active'));
+            
+            // Show selected section
+            switch(view) {
+                case 'dashboard':
+                    document.getElementById('dashboardSection').style.display = 'block';
+                    document.querySelectorAll('.nav-link')[0].classList.add('active');
+                    document.querySelectorAll('.admin-menu a')[0].classList.add('active');
+                    loadDashboard();
+                    break;
+                case 'participants':
+                    document.getElementById('participantsSection').style.display = 'block';
+                    document.querySelectorAll('.nav-link')[1].classList.add('active');
+                    document.querySelectorAll('.admin-menu a')[1].classList.add('active');
+                    loadApprovedParticipants();
+                    break;
+                case 'pending':
+                    document.getElementById('pendingSection').style.display = 'block';
+                    document.querySelectorAll('.nav-link')[2].classList.add('active');
+                    document.querySelectorAll('.admin-menu a')[2].classList.add('active');
+                    loadPendingParticipants();
+                    break;
+                case 'raffles':
+                    document.getElementById('rafflesSection').style.display = 'block';
+                    document.querySelectorAll('.nav-link')[3].classList.add('active');
+                    document.querySelectorAll('.admin-menu a')[3].classList.add('active');
+                    loadRaffles();
+                    break;
+                case 'qr':
+                    document.getElementById('qrSection').style.display = 'block';
+                    document.querySelectorAll('.nav-link')[4].classList.add('active');
+                    document.querySelectorAll('.admin-menu a')[4].classList.add('active');
+                    generateQRCode();
+                    break;
+                case 'settings':
+                    document.getElementById('settingsSection').style.display = 'block';
+                    document.querySelectorAll('.admin-menu a')[5].classList.add('active');
+                    break;
+            }
+            
+            // Close mobile menu
+            document.getElementById('adminSidebar').classList.remove('active');
+        }
+
+        // Delete participant
+        function deleteParticipant(id) {
+            if (confirm('¿Estás seguro de eliminar este participante?')) {
+                // Remove from Firebase
+                participantsRef.child(id).remove()
+                    .then(() => {
+                        showToast('Participante eliminado correctamente', 'success');
+                    })
+                    .catch((error) => {
+                        console.error("Error al eliminar participante:", error);
+                        showToast('Error al eliminar participante', 'error');
+                    });
+            }
+        }
+
+        // View participant
+        function viewParticipant(id) {
+            const participant = participants.find(p => p.id === id);
+            if (participant && participant.paymentProof) {
+                window.open(participant.paymentProof, '_blank');
+            }
+        }
+
+        // Load raffles
+        function loadRaffles() {
+            const rafflesList = document.getElementById('rafflesList');
+            rafflesList.innerHTML = '<p>Función de sorteos en desarrollo...</p>';
+        }
+
+        // Load settings
+        function loadSettings() {
+            document.getElementById('systemName').value = settings.systemName;
+            document.getElementById('ticketPrice').value = settings.ticketPrice;
+            document.getElementById('raffleDescription').value = settings.raffleDescription;
+            document.getElementById('ticketPrefix').value = settings.ticketPrefix;
+        }
+
+        // Handle settings
+        function handleSettings(e) {
+            e.preventDefault();
+            
+            settings = {
+                systemName: document.getElementById('systemName').value,
+                ticketPrice: parseFloat(document.getElementById('ticketPrice').value),
+                raffleDescription: document.getElementById('raffleDescription').value,
+                ticketPrefix: document.getElementById('ticketPrefix').value
+            };
+            
+            // Save to Firebase
+            settingsRef.set(settings)
+                .then(() => {
+                    showToast('Configuración guardada exitosamente', 'success');
+                })
+                .catch((error) => {
+                    console.error("Error al guardar configuración:", error);
+                    showToast('Error al guardar configuración', 'error');
+                });
+        }
+
+        // Generate QR Code
+        function generateQRCode() {
+            const qrContainer = document.getElementById('qrcode');
+            qrContainer.innerHTML = '';
+            
+            const formUrl = window.location.origin + window.location.pathname + '#form';
+            new QRCode(qrContainer, {
+                text: formUrl,
+                width: 200,
+                height: 200,
+                colorDark: '#000000',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.H
+            });
+        }
+
+        // Update form link
+        function updateFormLink() {
+            const formUrl = window.location.origin + window.location.pathname + '#form';
+            document.getElementById('formLink').value = formUrl;
+        }
+
+        // Copy link
+        function copyLink() {
+            const linkInput = document.getElementById('formLink');
+            linkInput.select();
+            document.execCommand('copy');
+            
+            showToast('Link copiado al portapapeles', 'success');
+        }
+
+        // Export data
+        function exportData() {
+            if (participants.length === 0) {
+                showToast('No hay datos para exportar', 'info');
+                return;
+            }
+            
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "Nombre Completo,Celular Yape,Monto Pagado,Ticket,Estado,Fecha Registro\n";
+            
+            participants.forEach(p => {
+                const date = new Date(p.registrationDate);
+                const formattedDate = date.toLocaleDateString('es-PE') + ' ' + date.toLocaleTimeString('es-PE', {hour: '2-digit', minute: '2-digit'});
+                const statusText = p.status === 'approved' ? 'Aprobado' : 
+                                   p.status === 'pending' ? 'Pendiente' : 'Rechazado';
+                csvContent += `"${p.fullName}",${p.phoneNumber},${p.paymentAmount},"${p.ticketNumber || ''}","${statusText}","${formattedDate}"\n`;
+            });
+            
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement('a');
+            link.setAttribute('href', encodedUri);
+            link.setAttribute('download', `rapi_rifa_${new Date().toISOString().split('T')[0]}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showToast('Datos exportados exitosamente', 'success');
+        }
+
+        // Confirm clear data
+        function confirmClearData() {
+            if (!confirm('¿Estás seguro de eliminar todos los datos? Esta acción no se puede deshacer.')) return;
+            
+            if (!confirm('¡ADVERTENCIA! Esta acción eliminará permanentemente todos los participantes, sorteos y configuración. ¿Deseas continuar?')) return;
+            
+            // Clear Firebase
+            participantsRef.remove()
+                .then(() => {
+                    ticketCounterRef.set(1);
+                    showToast('Todos los datos han sido eliminados', 'info');
+                })
+                .catch((error) => {
+                    console.error("Error al eliminar datos:", error);
+                    showToast('Error al eliminar datos', 'error');
+                });
+        }
+
+        // Show registration form
+        function showRegistrationForm() {
+            document.getElementById('adminPanel').classList.remove('active');
+            document.getElementById('navbar').classList.remove('active');
+            document.getElementById('registrationView').style.display = 'flex';
+            resetForm();
+        }
+
+        // Show toast notification
+        function showToast(message, type = 'success') {
+            const toastContainer = document.getElementById('toastContainer');
+            
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            const icon = type === 'success' ? 'fa-check-circle' : 
+                         type === 'error' ? 'fa-exclamation-circle' : 
+                         type === 'info' ? 'fa-info-circle' : 'fa-exclamation-triangle';
+            
+            toast.innerHTML = `
+                <div class="toast-icon">
+                    <i class="fas ${icon}"></i>
+                </div>
+                <div class="toast-content">
+                    <div class="toast-title">${type.charAt(0).toUpperCase() + type.slice(1)}</div>
+                    <div class="toast-message">${message}</div>
+                </div>
+            `;
+            
+            toastContainer.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.animation = 'slideInRight 0.3s ease-out reverse';
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
+            }, 3000);
+        }
+
+        // Logout
+        function logout() {
+            localStorage.removeItem(CONFIG.sessionKey);
+            document.getElementById('adminPanel').classList.remove('active');
+            document.getElementById('navbar').classList.remove('active');
+            document.getElementById('loginView').style.display = 'flex';
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            currentView = 'login';
+        }
+
+        // Handle URL hash
+        function handleHash() {
+            const hash = window.location.hash;
+            if (hash === '#form') {
+                document.getElementById('loginView').style.display = 'none';
+                document.getElementById('registrationView').style.display = 'flex';
+                currentView = 'form';
+            }
+        }
+
+        // Listen for hash changes
+        window.addEventListener('hashchange', handleHash);
+        handleHash();
+
+        // Close modal on background click
+        document.getElementById('participantReviewModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeParticipantReviewModal();
+            }
+        });
+
+        // Close modal on background click
+        document.getElementById('participantReviewModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeParticipantReviewModal();
+            }
+        });
+    </script>
+</body>
+</html>
